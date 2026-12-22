@@ -1,0 +1,8 @@
+# Las transcripciones y los borradores no se suben. La carpeta base/ sí se sube.
+reuniones/*
+!reuniones/ejemplo-pago-proveedores.vtt
+salidas/*
+!salidas/.gitkeep
+__pycache__/
+*.zip
+.env

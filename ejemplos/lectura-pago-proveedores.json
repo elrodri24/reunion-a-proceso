@@ -1,0 +1,273 @@
+{
+ "proceso": "Pago a proveedores",
+ "roles": [
+  "Cuentas por pagar",
+  "Jefe de finanzas",
+  "Tesorería"
+ ],
+ "pasos": [
+  {
+   "id": "p1",
+   "tipo": "inicio",
+   "nombre": "Factura de proveedor recibida",
+   "rol": "Cuentas por pagar",
+   "sistema": "",
+   "minuto": "00:00:15",
+   "cita": "nos llega la factura del proveedor"
+  },
+  {
+   "id": "p2",
+   "tipo": "usuario",
+   "nombre": "Registrar factura",
+   "rol": "Cuentas por pagar",
+   "sistema": "",
+   "minuto": "00:00:15",
+   "cita": "la registro en el sistema"
+  },
+  {
+   "id": "p3",
+   "tipo": "tarea",
+   "nombre": "Comparar factura con orden de compra",
+   "rol": "Cuentas por pagar",
+   "sistema": "",
+   "minuto": "00:00:28",
+   "cita": "la comparo con la orden de compra"
+  },
+  {
+   "id": "p4",
+   "tipo": "decision",
+   "nombre": "¿Factura coincide con la orden de compra?",
+   "rol": "Cuentas por pagar",
+   "sistema": "",
+   "minuto": "00:00:28",
+   "cita": "Si no coincide, la devuelvo al proveedor"
+  },
+  {
+   "id": "p5",
+   "tipo": "envio",
+   "nombre": "Devolver factura al proveedor",
+   "rol": "Cuentas por pagar",
+   "sistema": "",
+   "minuto": "00:00:28",
+   "cita": "la devuelvo al proveedor"
+  },
+  {
+   "id": "p6",
+   "tipo": "fin",
+   "nombre": "Factura devuelta",
+   "rol": "Cuentas por pagar",
+   "sistema": "",
+   "minuto": "00:00:28",
+   "cita": "ahí termina para nosotros"
+  },
+  {
+   "id": "p7",
+   "tipo": "decision",
+   "nombre": "¿Monto supera el límite?",
+   "rol": "Cuentas por pagar",
+   "sistema": "",
+   "minuto": "00:00:47",
+   "cita": "Si coincide depende del monto"
+  },
+  {
+   "id": "p8",
+   "tipo": "tarea",
+   "nombre": "Revisar factura",
+   "rol": "Jefe de finanzas",
+   "sistema": "",
+   "minuto": "00:01:03",
+   "cita": "Como jefe de finanzas reviso esas facturas"
+  },
+  {
+   "id": "p9",
+   "tipo": "decision",
+   "nombre": "¿Factura aprobada?",
+   "rol": "Jefe de finanzas",
+   "sistema": "",
+   "minuto": "00:01:23",
+   "cita": "¿qué pasa si no la apruebas?"
+  },
+  {
+   "id": "p10",
+   "tipo": "fin",
+   "nombre": "Pendiente de definir: factura no aprobada",
+   "rol": "Jefe de finanzas",
+   "sistema": "",
+   "minuto": "00:01:30",
+   "cita": "no tenemos una regla para eso"
+  },
+  {
+   "id": "p12",
+   "tipo": "tarea",
+   "nombre": "Programar pago de facturas aprobadas",
+   "rol": "Tesorería",
+   "sistema": "",
+   "minuto": "00:01:42",
+   "cita": "juntamos las facturas aprobadas y programamos el pago"
+  },
+  {
+   "id": "p13",
+   "tipo": "espera",
+   "nombre": "Próximo viernes",
+   "rol": "Tesorería",
+   "sistema": "",
+   "minuto": "00:01:42",
+   "cita": "Los pagos salen solo los viernes"
+  },
+  {
+   "id": "p14",
+   "tipo": "tarea",
+   "nombre": "Ejecutar pago en el banco",
+   "rol": "Tesorería",
+   "sistema": "",
+   "minuto": "00:01:59",
+   "cita": "ejecuto el pago en el banco"
+  },
+  {
+   "id": "p15",
+   "tipo": "envio",
+   "nombre": "Enviar constancia de pago al proveedor",
+   "rol": "Tesorería",
+   "sistema": "",
+   "minuto": "00:01:59",
+   "cita": "le mando la constancia al proveedor"
+  },
+  {
+   "id": "p16",
+   "tipo": "fin",
+   "nombre": "Pago ejecutado y comunicado",
+   "rol": "Tesorería",
+   "sistema": "",
+   "minuto": "00:01:59",
+   "cita": "Con eso queda cerrado"
+  }
+ ],
+ "flechas": [
+  {
+   "de": "p1",
+   "a": "p2",
+   "condicion": ""
+  },
+  {
+   "de": "p2",
+   "a": "p3",
+   "condicion": ""
+  },
+  {
+   "de": "p3",
+   "a": "p4",
+   "condicion": ""
+  },
+  {
+   "de": "p4",
+   "a": "p7",
+   "condicion": "Sí"
+  },
+  {
+   "de": "p4",
+   "a": "p5",
+   "condicion": "No"
+  },
+  {
+   "de": "p5",
+   "a": "p6",
+   "condicion": ""
+  },
+  {
+   "de": "p7",
+   "a": "p8",
+   "condicion": "Sí"
+  },
+  {
+   "de": "p7",
+   "a": "p12",
+   "condicion": "No"
+  },
+  {
+   "de": "p8",
+   "a": "p9",
+   "condicion": ""
+  },
+  {
+   "de": "p9",
+   "a": "p12",
+   "condicion": "Sí"
+  },
+  {
+   "de": "p9",
+   "a": "p10",
+   "condicion": "No"
+  },
+  {
+   "de": "p12",
+   "a": "p13",
+   "condicion": ""
+  },
+  {
+   "de": "p13",
+   "a": "p14",
+   "condicion": ""
+  },
+  {
+   "de": "p14",
+   "a": "p15",
+   "condicion": ""
+  },
+  {
+   "de": "p15",
+   "a": "p16",
+   "condicion": ""
+  }
+ ],
+ "observaciones": [
+  {
+   "tipo": "contradiccion",
+   "paso": "p7",
+   "texto": "¿Cuál es el límite vigente para pedir aprobación?",
+   "citas": [
+    "00:00:47 Cuentas por pagar: \"Si pasa de diez mil soles\"",
+    "00:01:03 Jefe de finanzas: \"el límite es quince mil\""
+   ]
+  },
+  {
+   "tipo": "pregunta",
+   "paso": "p10",
+   "texto": "¿Qué debe pasar con una factura que el jefe de finanzas no aprueba?",
+   "citas": [
+    "00:01:30 \"no tenemos una regla para eso\""
+   ]
+  },
+  {
+   "tipo": "pregunta",
+   "paso": "p2",
+   "texto": "¿En qué sistema se registra la factura?",
+   "citas": [
+    "00:00:15 \"la registro en el sistema\""
+   ]
+  },
+  {
+   "tipo": "pregunta",
+   "paso": "p6",
+   "texto": "Si el proveedor corrige la factura, ¿reingresa como factura nueva?",
+   "citas": []
+  },
+  {
+   "tipo": "pregunta",
+   "paso": "p13",
+   "texto": "¿Hay una hora de corte para entrar en el pago del viernes?",
+   "citas": [
+    "00:01:42 \"Los pagos salen solo los viernes\""
+   ]
+  },
+  {
+   "tipo": "supuesto",
+   "paso": "p12",
+   "texto": "Las facturas bajo el límite y las aprobadas siguen el mismo camino en tesorería. ¿Es así?",
+   "citas": [
+    "00:00:47 \"Si no, va directo a tesorería\""
+   ]
+  }
+ ],
+ "ideas": [],
+ "otros": []
+}

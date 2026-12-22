@@ -1,0 +1,1 @@
+Las instrucciones de este proyecto están en CLAUDE.md. Léelo completo antes de trabajar. Los agentes están en .claude/agents/ y sus instrucciones en .claude/skills/. Si tu herramienta no tiene subagentes, haz tú cada paso en el mismo orden.

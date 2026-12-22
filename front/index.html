@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Proceso</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lexend:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@18.31.0/dist/assets/diagram-js.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@18.31.0/dist/assets/bpmn-js.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@18.31.0/dist/assets/bpmn-font/css/bpmn-embedded.css">
+<style>
+/* Azul de fondo, verde para lo que se hace o es nuevo, amarillo para observaciones y un color de pintura por rol */
+:root{color-scheme:light;--bg:#1546c8;--ink:#fff;--soft:#d3dfff;--line:#ffffff47;--card:#fff;--tinta:#12235c;--gris:#4a5a94;--verde:#3ee089;--sobre:#04311a;--nota:#ffd43b;--notaink:#2b2300;--azul:#ffd43b;--mal:#ffd0c7;--rojo:#b3261e;--acento:var(--verde);--cielo:#5cc8ff;--naranja:#ff8f3c;--violeta:#a78bfa;--coral:#ff6b57;--turquesa:#2ed3cf}
+:root[data-theme=dark]{--bg:#0d2f94}
+::selection{background:var(--verde);color:var(--sobre)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Lexend,system-ui,sans-serif}
+h1,h2,h3{font-family:"Baloo 2",Lexend,sans-serif;margin:0;line-height:1.15;overflow-wrap:anywhere}p{margin:0}
+button,input,textarea,select{font:inherit;color:var(--tinta)}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;cursor:pointer}
+:where(button:hover:not(:disabled)){box-shadow:0 0 0 3px #3ee08980}button:disabled{opacity:.55;cursor:default}
+button.main{background:var(--acento);border-color:var(--acento);color:var(--sobre)}button.main:disabled{background:#ffffff2e;border-color:#ffffff40;color:#dbe5ff;opacity:1}button.peligro{color:var(--rojo)}
+button.enlace,button.texto{all:unset;color:inherit;box-sizing:border-box;cursor:pointer;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;padding:6px 0;font-weight:500}
+label{font-weight:600;font-size:15px;display:grid;gap:4px;align-content:start}
+textarea,input[type=text],select{width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;font-weight:400;resize:vertical}
+input:disabled,textarea:disabled,select:disabled{background:none;opacity:1;color:var(--ink)}[hidden]{display:none!important}.suave{color:var(--soft)}.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pila{display:grid;gap:10px}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-v="asis">
+<style>
+#taller{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px;overflow:hidden}
+#cabeza{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:7px solid;border-image:linear-gradient(90deg,var(--verde) 0 18%,var(--cielo) 0 34%,var(--nota) 0 50%,var(--naranja) 0 66%,var(--violeta) 0 82%,var(--coral) 0) 1}
+#quien{display:flex;gap:12px;align-items:center}#quien h1{font-size:21px}#info{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}#info svg{flex:none;color:var(--soft)}#info:hover svg,#info[aria-expanded=true] svg{color:var(--ink)}#info:hover #nombre{text-decoration:underline;text-underline-offset:4px}#info:focus-visible{outline:3px solid var(--azul);outline-offset:3px;border-radius:6px}
+/* AS IS y TO BE son dos tareas unidas por una flecha */
+#versiones{display:flex;align-items:center}#versiones .union{width:28px}
+.version{min-height:54px;min-width:158px;padding:5px 16px;border:2px solid var(--line);border-radius:10px;text-align:start;display:grid;align-content:center;line-height:1.2}
+.version strong{font:700 19px/1.1 "Baloo 2",Lexend,sans-serif}.version span{font-size:14px;font-weight:500;color:var(--gris)}
+#v-asis,#candado{align-self:stretch}#v-asis{border-radius:10px 0 0 10px;border-right:0}#candado{min-height:54px;width:50px;padding:0;border:2px solid var(--line);border-left:0;border-radius:0 10px 10px 0;display:grid;place-items:center}#candado.abierto .cerr,#candado:not(.abierto) .abi{display:none}#v-asis[aria-pressed=true]+#candado{background:var(--acento);border-color:var(--acento);color:var(--sobre)}#candado:hover:not(:disabled) svg{scale:1.15}
+.version[aria-pressed=true]{border-color:var(--acento);background:var(--acento);color:var(--sobre)}.version[aria-pressed=true] span{color:inherit}.version.cerrado{border-style:dashed;border-color:#ffffff90;background:none;color:var(--ink)}.version.cerrado span{color:var(--soft)}
+.menus{justify-self:end;display:flex;gap:8px}.menus button{white-space:nowrap}.menu{position:relative}.menu>button{display:flex;align-items:center;gap:8px}.menu>button svg{flex:none}.menu>div{position:absolute;right:0;top:50px;z-index:300;width:300px;padding:8px;display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0003}
+.menu>div button{text-align:start;border-color:transparent;background:none;font-weight:500}.menu>div{color:var(--tinta)}.menu>div button:hover{background:#e8f0ff}.menu [aria-pressed=true]::after{content:" (activo)";color:var(--gris)}
+.union{height:4px;border-radius:2px;background:var(--ink);position:relative}.union::after{content:"";position:absolute;right:0;top:-6px;border:8px solid transparent;border-left:12px solid var(--ink);border-right:0}
+</style>
+<div id="taller">
+<header id="cabeza">
+  <div id="quien"><h1><button id="info" aria-expanded="false" aria-controls="cajon" title="Más información del proceso"><span id="nombre"></span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.4" r=".6" fill="currentColor"/></svg></button></h1></div>
+  <div id="versiones" role="group" aria-label="Versión del proceso"><button id="v-asis" class="version" aria-pressed="true"><strong>AS IS</strong><span id="s-asis"></span></button><button id="candado" class="abierto"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2" fill="currentColor"/><path class="cerr" d="M8 11V7a4 4 0 0 1 8 0v4"/><path class="abi" d="M8 11V6.5a4 4 0 0 1 7.7-1.5"/></svg></button><span class="union"></span><button id="v-tobe" class="version" aria-pressed="false"><strong>TO BE</strong><span id="s-tobe"></span></button></div>
+  <div class="menus">
+    <button id="copiar" class="main conIco" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.500" y="8.500" width="12" height="12" rx="2.500"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></svg><span id="copiarT" style="white-space:pre">Copiar cambios</span></button>
+    <div class="menu"><button id="bDescargar" title="Descargar" aria-label="Descargar" aria-expanded="false" aria-controls="mDescargar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 20h15"/></svg><span>Descargar</span></button>
+      <div id="mDescargar" hidden><button id="bajar" hidden>Descargar .bpmn</button><button id="bajarPng" hidden>Descargar imagen</button><button id="copiarTabla">Copiar tabla para Excel</button><button id="copiarObs">Copiar observaciones</button><button id="volver" hidden>Descartar mis cambios</button></div></div>
+    <div class="menu"><button id="bVer" title="Ver" aria-label="Ver" aria-expanded="false" aria-controls="mVer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Ver</span></button>
+      <div id="mVer" hidden><button id="verNumeros" aria-pressed="false">Numerar actividades</button><button id="verTraspasos" aria-pressed="false">Resaltar traspasos entre roles</button></div></div>
+  </div>
+</header>
+<style>
+#zona{grid-area:2/1;position:relative;background:#fff;overflow:hidden;display:grid}
+#lienzo{grid-area:1/1;isolation:isolate;background:#fff;color:#12235c;color-scheme:light;overflow:hidden}
+#lienzo .bjs-powered-by{top:15px;bottom:auto!important}#lienzo .djs-palette{display:none}body:not(.concatalogo) #lienzo .djs-context-pad-parent,body.fijo #lienzo .djs-context-pad-parent,body.fijo #lienzo .djs-resizer,body.fijo #lienzo .djs-bendpoints,body.fijo #lienzo .djs-segment-dragger{display:none!important}
+#lienzo .l0>.djs-visual>:nth-child(1){fill-opacity:1!important;fill:#dff3ff!important}#lienzo .r0>.djs-visual>:nth-child(1){fill:#a9defc!important;stroke:#1479b8!important}#lienzo .l1>.djs-visual>:nth-child(1){fill-opacity:1!important;fill:#ffeedd!important}#lienzo .r1>.djs-visual>:nth-child(1){fill:#ffcf9f!important;stroke:#c65a08!important}#lienzo .l2>.djs-visual>:nth-child(1){fill-opacity:1!important;fill:#ede8ff!important}#lienzo .r2>.djs-visual>:nth-child(1){fill:#cfc2ff!important;stroke:#6a45d6!important}#lienzo .l3>.djs-visual>:nth-child(1){fill-opacity:1!important;fill:#dcf8f7!important}#lienzo .r3>.djs-visual>:nth-child(1){fill:#9ee9e6!important;stroke:#0b8785!important}#lienzo .l4>.djs-visual>:nth-child(1){fill-opacity:1!important;fill:#ffe5e0!important}#lienzo .r4>.djs-visual>:nth-child(1){fill:#ffbcb1!important;stroke:#c8402c!important}#lienzo .l5>.djs-visual>:nth-child(1){fill-opacity:1!important;fill:#fbf0d2!important}#lienzo .r5>.djs-visual>:nth-child(1){fill:#f0d792!important;stroke:#8f6400!important}#lienzo .ini>.djs-visual>:nth-child(1){fill:#3ee089!important;stroke:#0a7a43!important}#lienzo .ter>.djs-visual>:nth-child(1){fill:#ff8a7a!important;stroke:#a32a18!important}
+#lienzo .nuevo:not(.djs-connection)>.djs-visual>:nth-child(1){fill:#3ee089!important;stroke:#06663a!important;stroke-width:4px!important}
+#lienzo .nuevo.djs-connection>.djs-visual>path{stroke:#0a9d55!important;stroke-width:3px!important}
+#lienzo .cambiado:not(.djs-connection)>.djs-visual>:nth-child(1){stroke:#0a9d55!important;stroke-width:5px!important}
+#lienzo .traspaso .djs-visual>path{stroke:#c2410c!important;stroke-width:4px!important}
+.mk{all:unset;box-sizing:border-box;cursor:pointer;font:600 14px/24px Lexend,sans-serif;min-width:24px;height:24px;padding:0 5px;text-align:center;white-space:nowrap}.mk:focus-visible,#zona button:focus-visible{outline:3px solid #ff8f3c}
+.mk.adh{background:#ffd23f;color:#2b2300;border-radius:2px 2px 8px 2px;box-shadow:0 1px 3px #0004}.mk.nu{background:#12235c;color:#fff;border-radius:12px}
+#aviso{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#fff;color:#12235c;z-index:200}
+#guia{position:absolute;left:50%;top:14px;translate:-50%;z-index:150;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:10px;background:#12235c;color:#fff;font-weight:600;width:max-content;max-width:calc(100% - 24px)}#guia button{flex:none;min-height:36px;background:#fff;color:#12235c}
+#abajo>#vista{display:flex;gap:6px;width:max-content;max-width:calc(100vw - 16px)}#vista button{border-color:#b9c6ea;box-shadow:0 2px 8px #12235c22}#vista button:disabled{opacity:1;color:#a6b1d3}#vista .ic{width:44px;padding:0;font-size:20px}
+#abajo{position:absolute;left:12px;bottom:12px;z-index:30;display:grid;gap:8px;justify-items:start;width:min(400px,calc(100% - 24px));pointer-events:none}#abajo>*{pointer-events:auto;width:100%}
+#dicho{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;background:var(--card);color:var(--tinta);border:2px solid var(--verde);border-radius:14px;box-shadow:0 6px 18px #12235c33}#dichoT{flex:1 1 240px;max-height:7.5em;overflow:auto}#dicho[data-k=error] #dichoT{color:var(--rojo);font-weight:600}#dicho[data-k=pregunta] #dichoT{font-weight:600}
+#barraFija{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px #0003}
+#barraFija{padding:10px 14px}#barraFija p{flex:1 1 220px;font-weight:600}
+/* crear e IA: dos botones en columna, arriba a la izquierda */
+#flotantes{position:absolute;left:14px;top:14px;z-index:35;display:grid;gap:12px}#flotantes>button{width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;border:0;box-shadow:0 5px 16px #12235c55}#agregarFig{background:var(--verde);color:var(--sobre)}#verRoast{background:var(--naranja);color:#2b1400}#flotantes [aria-expanded=true]{outline:4px solid var(--naranja);outline-offset:2px}
+#p-roast{align-content:start}#p-roast .veredicto{font:700 21px/1.3 "Baloo 2",sans-serif;margin:0}#p-roast ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}#p-roast li{background:#fff;color:#12235c;border-radius:10px;border-left:8px solid var(--g);padding:10px 12px;display:grid;gap:6px;font-size:16px;line-height:1.4}#p-roast li p{margin:0;overflow-wrap:anywhere}#p-roast li .grav{font-weight:700;font-size:15px}#p-roast li button{color:#12235c;border-color:#12235c55;justify-self:start}#p-roast li button.ir{border:0;background:none;padding:0;min-height:0;font-weight:700;text-align:start;text-decoration:underline;text-underline-offset:3px}
+.g-critica{--g:var(--coral)}.g-alta{--g:var(--naranja)}.g-media{--g:var(--nota)}.g-baja{--g:var(--cielo)}
+@media(min-width:821px){body.concajon #abajo{left:372px}body.concatalogo #abajo{left:328px}}
+body.concajon #flotantes,body.concatalogo #flotantes{display:none}
+#catalogo{grid-area:1/1;z-index:40;justify-self:start;width:min(304px,calc(100% - 24px));margin:12px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:0}
+#catalogo .cab{display:flex;justify-content:space-between;align-items:center}#catalogo h2{font-size:21px}#catalogo .ic{width:44px;padding:0;font-size:20px}#ayudaCat{font-size:15px}
+#cajon{grid-area:1/1;z-index:40;justify-self:start;width:min(348px,calc(100% - 24px));margin:12px;display:grid;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px #0003;overflow:hidden;min-height:0;position:relative;align-self:start;max-height:calc(100% - 24px)}#cerrarCajon{position:absolute;right:8px;top:8px;z-index:3;width:44px;padding:0;font-size:20px}#cajon .panel>h2:first-child{padding-right:46px}
+.mk.info{background:#fff;color:#12235c;border:2px solid #12235c;border-radius:50%;width:26px;height:26px;padding:0;line-height:22px;font-weight:700;font-size:16px}.mk.info:hover{background:#12235c;color:#fff}
+#figuras{overflow-y:auto;display:grid;gap:14px;align-content:start;flex:1;min-height:0}#figuras h3{margin:0 0 6px;font-size:16px}
+.rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rejilla button{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 2px;font-size:13px;line-height:1.2;font-weight:500;cursor:grab;user-select:none;overflow-wrap:anywhere}.rejilla i{font-size:30px;line-height:1}
+</style>
+<main id="zona">
+  <div id="lienzo" aria-label="Diagrama del proceso"></div>
+  <p id="aviso" hidden></p>
+  <div id="guia" role="status" hidden><span></span><button id="guiaNo">Cancelar</button></div>
+  <button id="verPanel" aria-expanded="false" aria-controls="lateral" hidden></button>
+  <div id="flotantes"><button id="agregarFig" title="Crear figura" aria-label="Crear figura" aria-expanded="false" aria-controls="catalogo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button id="verRoast" title="Ver el roast" aria-label="Ver el roast" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.5 3.3-1 5-2.600 6.800C8.300 10.900 6.500 12.600 6.500 15.600A5.700 5.700 0 0 0 12.200 21.500a5.700 5.700 0 0 0 5.700-5.800c0-2.600-1.300-4.300-2.300-5.900-.3 1.200-.8 2-1.700 2.600.4-3.700.6-7.300-1.300-10.200z"/></svg></button>
+  </div>
+  <div id="abajo">
+    <p id="sinGuardar" hidden>Este navegador no guarda tus cambios. Cópialos antes de cerrar.</p>
+    <div id="previos" role="status" hidden><p id="previosT"></p><button id="previosC">Copiar esos cambios</button><button id="previosD" class="texto">Descartar</button></div>
+    <div id="dicho" role="status" hidden><span id="dichoT"></span><button id="dichoC" class="texto">Cerrar</button></div>
+    <div id="barraFija" hidden><p id="fijaT"></p><button id="irTobe" class="main">Trabajar el TO BE</button></div>
+    <div id="vista" role="group" aria-label="Vista del diagrama"><button id="deshacer" class="ic" title="Deshacer" aria-label="Deshacer" disabled>↶</button><button id="rehacer" class="ic" title="Rehacer" aria-label="Rehacer" disabled>↷</button><button id="menos" class="ic" title="Alejar" aria-label="Alejar">−</button><button id="mas" class="ic" title="Acercar" aria-label="Acercar">+</button><button id="ajustar">Ver todo</button><button id="ordenar" title="Acomodar las figuras automáticamente">Ordenar</button></div>
+  </div>
+  <section id="cajon" aria-label="Más información" hidden><button id="cerrarCajon" class="ic" aria-label="Cerrar">×</button><div class="panel" id="p-ficha"></div><div class="panel" id="p-roast" hidden></div></section>
+  <section id="catalogo" aria-label="Figuras BPMN" hidden><div class="cab"><h2>Crear figura</h2><button id="cerrarCat" class="ic" aria-label="Cerrar las figuras">×</button></div><input type="text" id="figura" placeholder="Buscar figura" aria-label="Buscar figura" autocomplete="off"><p id="ayudaCat" class="suave"></p><div id="figuras"></div></section>
+</main>
+<style>
+aside{grid-area:2/2;display:flex;flex-direction:column;border-left:1px solid var(--line);overflow:hidden}
+aside>.panel{flex:1}.panel{overflow-y:auto;padding:16px;display:grid;gap:14px;align-content:start}.panel h2{font-size:22px}.panel h3{font-size:18px;margin-top:4px}
+.panel ol,.panel ul{list-style:none;margin:0;padding:0}.lista li{border-bottom:1px solid var(--line);padding:4px 0}.lista li>p{padding:4px 0}
+.lista li>button:not(.texto){all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 0;cursor:pointer;overflow-wrap:anywhere}.lista li>button:not(.texto):disabled{cursor:default}.lista li>button:not(.texto):hover:not(:disabled){text-decoration:underline}.lista li>button:focus-visible{outline:3px solid var(--azul)}
+.lista small{display:block;color:var(--soft);font-size:15px}.lista [aria-current=true]{font-weight:600;border-left:4px solid var(--acento)!important;padding-left:10px!important}
+/* Las observaciones son notas adhesivas */
+.notas{display:grid;gap:10px}.nota{background:var(--nota);color:var(--notaink);border-radius:10px 10px 22px 10px;padding:10px 12px 12px;display:grid;gap:8px}
+.cabNota{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:10px;font-weight:600;line-height:1.3}.cabNota:focus-visible{outline:3px solid #1546c8;outline-offset:3px}.cabNota b{font:700 20px/1.1 "Baloo 2",Lexend,sans-serif;min-width:16px}
+.nota .meta{font-size:15px;line-height:1.3;color:#4d4100}.nota blockquote{margin:0;padding-left:10px;border-left:3px solid #2b230055;font-size:15px;line-height:1.35}
+.nota button{color:inherit}.nota textarea{background:#fff;border-color:#2b230066;color:#12235c;color-scheme:light}.nota button:not(.cabNota):not(.texto){border-color:#2b2300;background:none}.nota button.main:not(.cabNota){background:#2b2300!important;color:#ffe48a}
+.mini{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:8px;background:var(--nota);color:var(--notaink);padding:8px 10px;border-radius:8px 8px 16px 8px;font-size:16px;line-height:1.3}.mini:focus-visible{outline:3px solid var(--azul)}
+.junto{display:flex;gap:8px}.junto button{flex:none}.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chicos{gap:6px;margin-top:6px}.chicos button{min-height:38px;padding:0 10px;font-size:15px}.chicos button>i{font-size:20px;margin-inline-end:6px;vertical-align:-3px;line-height:1}
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}.cifras div{display:grid}.cifras dt{order:2;font-size:14px;color:var(--soft)}.cifras dd{margin:0;font:700 30px/1.1 "Baloo 2",Lexend,sans-serif}
+summary{cursor:pointer;font-weight:600;padding:6px 0}details[open]{display:grid;gap:10px}.salida{display:grid;grid-template-columns:86px 1fr 44px;gap:8px;align-items:center}.salida.sola{grid-template-columns:minmax(0,1fr) 44px}.salida button:last-child:not(.enlace){padding:0;font-size:20px}
+#acciones{display:grid;gap:6px;position:sticky;top:-8px;z-index:2;background:var(--bg);padding:8px 0;margin:-8px 0}#acciones p{font-size:15px;line-height:1.3}#acciones .par{display:flex;flex-wrap:wrap;gap:6px}#acciones .par button{flex:1 1 auto;padding:0 8px}.nota.reciente{box-shadow:0 0 0 3px var(--ink)}
+.nota .dada{font-size:16px;background:#ffffff80;padding:6px 8px;border-radius:4px;overflow-wrap:anywhere}.nota .duda{font-weight:600;color:#8c1d18}.nota select{background:#fff;border-color:#2b230066;color:#12235c;color-scheme:light}
+#candado.llama{animation:llama .5s 2}@keyframes llama{50%{box-shadow:0 0 0 8px #ffd43bb0}}
+#sinGuardar{padding:8px 14px;color:var(--rojo);font-weight:600;background:var(--card);border:1px solid var(--rojo);border-radius:10px}
+#cabPanel{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px 6px}#cabPanel h2{font-size:22px}#cabPanel button{color:var(--soft);flex:none}
+#lateral>.panel{padding-top:8px;padding-bottom:72px}
+body.sinpanel #taller{grid-template-columns:minmax(0,1fr) 0}body.sinpanel #lateral{display:none}
+#verPanel{position:absolute;right:0;top:64px;z-index:12;border-radius:10px 0 0 10px;border-right:0;background:var(--nota);color:var(--notaink);border-color:#2b2300}body[data-v=tobe] #verPanel{background:var(--verde);color:var(--sobre);border-color:var(--sobre)}
+.conIco{display:flex;align-items:center;gap:8px}.conIco svg{flex:none}
+#p-registro details,#p-cambios details{background:#ffffff1a;border-radius:12px;padding:6px 14px 10px}#p-registro summary{font-weight:700}#p-registro li,#p-cambios li{overflow-wrap:anywhere}
+#previos{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;background:var(--nota);color:var(--notaink);border-radius:14px;box-shadow:0 6px 18px #12235c33}#previosT{flex:1 1 220px;font-weight:600}
+#dlgCopiar ol{margin:0 0 16px;padding-left:22px;max-height:34vh;overflow:auto;display:grid;gap:6px;overflow-wrap:anywhere}#dlgCopiar textarea{margin-bottom:16px;border-color:#12235c55;font-size:14px}#dlgCopiar button:not(.main),#dlgFijar button:not(.main){border-color:#12235c40}
+dialog{width:min(480px,calc(100vw - 32px));border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--tinta);padding:24px}dialog::backdrop{background:#12235c99}dialog h2{font-size:26px;margin-bottom:8px}dialog p{margin-bottom:16px}
+@media(max-width:1080px){#taller{grid-template-columns:minmax(0,1fr) 330px}#cabeza{grid-template-columns:minmax(0,1fr) auto}#versiones{grid-row:2;grid-column:1/-1;justify-self:start}}
+@media(max-width:600px){.menu>button span{display:none}#copiar{padding:0 12px}#copiarT span{display:none}#nombre{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.menu>div{width:280px}}
+@media(max-width:820px){#taller{grid-template:auto minmax(0,1fr) minmax(210px,42%)/minmax(0,1fr)}aside{grid-area:3/1;border-left:0;border-top:1px solid var(--line)}#cabeza{padding:8px 12px;gap:8px}#quien h1{font-size:18px}.version{min-width:0;flex:1;padding:4px 10px;min-height:48px}#candado{min-height:48px;width:44px;flex:none}#versiones{justify-self:stretch}#versiones .union{width:18px;flex:none}.menu>button{padding:0 11px}body.sinpanel #taller{grid-template:auto minmax(0,1fr) 0/minmax(0,1fr)}#cajon{position:fixed;inset:8px;width:auto;margin:0;max-height:none;align-self:stretch;z-index:400}#vista .ic{width:40px}#vista button:not(.ic){padding:0 9px;font-size:14px;white-space:nowrap}#abajo>#vista{gap:4px}#abajo{left:8px;bottom:8px;width:calc(100% - 16px)}#ajustar{padding:0 10px}}
+</style>
+<aside id="lateral" aria-label="Observaciones y cambios">
+  <div id="cabPanel"><h2 id="tituloPanel"></h2><button id="ocultar" class="texto" aria-expanded="true" aria-controls="lateral">Ocultar</button></div>
+  <div class="panel" id="panel"><div id="p-registro" class="pila"></div><div id="p-obs" class="pila"></div><div id="p-cambios" class="pila"></div></div>
+</aside>
+</div>
+<dialog id="dlgCopiar" aria-labelledby="tCopiar"><h2 id="tCopiar"></h2><p id="copiarD"></p><ol id="copiarL"></ol><textarea id="copiarX" rows="5" readonly aria-label="Texto para pegar en Claude Code"></textarea><div class="fila"><button id="copiarOk" class="main">Seguir editando</button><button id="copiarOtra">Copiar otra vez</button></div></dialog>
+<dialog id="dlgFijar" aria-labelledby="tFijar"><h2 id="tFijar">Fijar el AS IS como línea base</h2><p id="fijarT"></p><div class="fila"><button id="fijarSi" class="main">Fijar línea base</button><button id="fijarNo">Seguir revisando</button></div></dialog>
+<script type="application/json" id="datos">/*DATOS*/</script>
+<script src="https://cdn.jsdelivr.net/npm/bpmn-js@18.31.0/dist/bpmn-modeler.production.min.js"></script>
+<script src="base.js"></script>
+<script src="dibujo.js"></script>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
